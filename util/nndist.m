@@ -8,7 +8,7 @@ if isempty(c)
     return
 end
 
-dist = distmatrix(c);
+dist = dist_matrix(c);
 
 dist( dist == 0 ) = NaN;
 
