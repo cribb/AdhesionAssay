@@ -1,11 +1,18 @@
-function Fid  = ba_makeFid(rngseed)
-% BA_MAKEFID generates unique (enough) File IDs for an adhesion assay run.
+function Fid  = ba_makeFid(k, rngseed)
+% BA_MAKEFID generates unique File IDs for an adhesion assay run.
 %
 
-    if nargin < 1 || isempty(rngseed)
+    bitwidth = 50;
+
+    if nargin < 2 || isempty(rngseed)
         rng('shuffle');
     else
         rng(rngseed);
     end
 
-    Fid = randi(2^50,1,1);
+    if nargin < 1 || isempty(k)
+        k = 1;
+    end
+
+    Fid(:,1) = randperm(2^bitwidth,k);
+
