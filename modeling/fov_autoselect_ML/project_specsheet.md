@@ -98,3 +98,108 @@ edge exclusion
 cluster penalty
 
 Then train the CNN to predict that suitability score. Later, compare top-ranked CNN picks against expert-selected FOVs.
+
+Proposed heuristic is a suitability score, i.e., suitability = median_nearest_neighbor_distance x bead_count, where higher suitability is desirable. Should penalties be needed, the score equation changes to something like: 
+
+Score = N × D
+        − EdgePenalty
+        − ClusterPenalty
+        − FocusPenalty
+        
+The objective function encodes expert assessment of field suitability as a scalar quantity, allowing supervised learning to approximate the field-selection process directly from image data.
+        
+Lab Notebook
+Project: Automated FOV Selection via Machine Learning
+Status: Data preparation and baseline heuristic complete
+
+Objective
+---------
+Develop a CNN-based model to predict FOV suitability directly from microscopy images, replacing manual field selection during adhesion assay setup.
+
+Architecture
+------------
+- Separated project into two independent branches:
+    1. Classical CV / heuristic branch
+    2. CNN / ML branch
+- Branches share only the prepared dataset and evaluation metrics.
+- Classical branch serves as baseline and label generator.
+
+Dataset
+-------
+- Reconstructed historical dataset from archived ZIP image stacks.
+- Extracted only frame00001 from each video stack.
+- Identified SMB/network race condition when extracting directly to NAS.
+- Solution:
+    ZIP (NAS) -> local temp -> rename -> NAS destination.
+
+Dataset summary
+---------------
+35 experiments
+15 wells per experiment
+525 "expert-selected" FOV images
+1024x768, 16-bit grayscale
+
+Train / validation split
+------------------------
+- Split at experiment (plate) level.
+- 80% train
+- 20% validation
+- Fixed random seed for reproducibility.
+
+Data structures
+---------------
+FileTable
+    File metadata
+
+PlateTable
+    Experiment metadata
+    ML split assignment
+
+ParticleTable
+    Particle detections
+    Nearest-neighbor statistics
+    Aggregate image metrics
+
+ImageTable
+    Optional in-memory image cache
+
+Classical CV
+------------
+Per-image measurements:
+- Bead count
+- Nearest-neighbor distances
+- Mean / median NN distance
+- Radius statistics
+
+Suitability heuristic (v1)
+--------------------------
+SuitabilityScore =
+    BeadCount × MedianNearestNeighborDistance
+
+Rationale:
+- Rewards larger bead populations.
+- Rewards increased bead spacing.
+- Produces one scalar score per FOV.
+
+Validation
+----------
+Histogram:
+- Approximately unimodal
+- Roughly Gaussian
+- Slight right skew
+
+Qualitative inspection:
+- Highest-scoring images visually match expert expectations.
+- Lowest-scoring images exhibit sparse populations and/or clustering.
+
+Conclusion
+----------
+SuitabilityScore v1 appears adequate as an initial regression target for CNN training.
+
+Next steps
+----------
+1. Score full mosaic datasets.
+2. Generate training labels from SuitabilityScore.
+3. Build preprocessing pipeline.
+4. Fine-tune transfer-learning CNN.
+5. Compare CNN rankings against heuristic and expert selections.
