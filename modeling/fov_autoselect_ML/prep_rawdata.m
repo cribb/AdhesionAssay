@@ -15,7 +15,7 @@ function outs = prep_rawdata(keepImagesTF)
     % The experiments (collections of well files) come from the paths. We want 
     % to split the ML datasets along Experiments (Plates), so assign the plates
     % IDs (ExperimentID, SlideID, same difference)
-    PlateTable = FileTable(:,"PlateName");
+    [~, PlateTable] = findgroups(FileTable(:,"PlateName"));
     N = height(PlateTable);
     PlateTable.PlateID = (1:N)';
     
