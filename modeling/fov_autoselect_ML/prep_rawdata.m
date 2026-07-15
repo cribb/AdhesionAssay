@@ -19,9 +19,10 @@ function outs = prep_rawdata(keepImagesTF)
     N = height(PlateTable);
     PlateTable.PlateID = (1:N)';
     
-    
+    % Here, as a design choice, loading the images is coupled with finding 
+    % the particles to avoid storing all images (unless we want to)
     [g, ParticleTable] = findgroups(FileTable(:,"Fid"));
-    T = splitapply(@(x1,x2)sa_populateT(x1,x2,keepImagesTF), ...
+    T = splitapply(@(x1,x2)sa_FindParticles(x1,x2,radius_minmax,keepImagesTF), ...
                               FileTable.Path, FileTable.Filename, ...
                               g);
     ParticleTable = horzcat(ParticleTable, T(:,{'Centers','Radii'}));
@@ -52,28 +53,33 @@ function Tout = mk_file_table(filelist)
 end
 
 
-function sout = sa_populateT(path, filename, keepimages)
-    file = fullfile(path, filename);
-    im = imread(file);
-    [centers, radii] = imfindcircles(im,[8 30]);
-    
-    if ~keepimages
-        im = [];
-    end
-
-    sout = table({im}, {centers}, {radii});
-    sout.Properties.VariableNames = {'Image', 'Centers', 'Radii'};
-    sout.Properties.VariableUnits = {'[px]',  '[px]',    '[px]'};
+function sout = sa_FindParticles(path, filename, radius_minmax, keepimages)
+    im = imread(fullfile(path, filename));
+    sout = find_particles(im, radius_minmax, keepimages);
 end
 
 
 % helper function(s)
-function tail = pathtail(directory, sep)
+
+function tail = pathtail(directory, sep, tail_length)
+% This is a brittle implementation for creating unique PlateNames from an
+% imaging dataset
+
+    if nargin < 3 | isempty(tail_length)
+        tail_length = 1;
+    end
+
     if nargin < 2 | isempty(sep)
         sep = filesep;
     end
 
+    offset = tail_length - 1;       
     seplocs = regexp(directory,sep);
-    lastsep = seplocs(end); 
+
+    if offset < 0 || isempty(seplocs)
+        error('Error in producing path tail. Improper path provided.');
+    end
+
+    lastsep = seplocs(end-offset); 
     tail = directory(lastsep+1:end);
 end
