@@ -64,7 +64,7 @@ for k = 1:length(filelist)
     disp(['outfile:         ', outfile]);
 
     % set up a controlled wait for file updates to OS (networked
-    % filesystems necessitate this to avoid race condition
+    % file system necessitates this to avoid race condition
     for n = 1:50
         if isfile(temp_image_path) && isfolder(expt_path)
             pause(0.1)
