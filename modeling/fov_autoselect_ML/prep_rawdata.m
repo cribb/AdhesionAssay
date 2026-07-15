@@ -39,7 +39,7 @@ end
 
 function Tout = mk_file_table(filelist)
     Tout = struct2table(filelist);    
-    Tout.Fid = ba_makeFid(height(Tout));
+    Tout.Fid = ba_makeID(height(Tout));
 
     Tout = renamevars(Tout, ["folder", "name"], ["Path", "Filename"]);
 

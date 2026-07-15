@@ -220,7 +220,7 @@ ZHeight(1:AbsFrameNumber(1),1) = zheight(1);
 % StDev = vertcat(stdval{:});
 % Min = vertcat(minval{:});
 
-Fid = ba_makeFid;
+Fid = ba_makeID;
 [~,host] = system('hostname');
 
 % [a,b] = regexpi(filename,'fov(\d*)_B-([a-zA-Z0-9]*)_S-([a-zA-Z0-9]*)_([a-zA-Z0-9]*)_(\d*)x(\d*)x(\d*)_(\w*)', 'match', 'tokens');

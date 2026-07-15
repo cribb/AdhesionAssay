@@ -225,7 +225,7 @@ m.Zmotor = Zmotor;
 
 % Adding New Metadata
 
-Fid = ba_makeFid;
+Fid = ba_makeID;
 
 m.File.Fid = Fid;
 

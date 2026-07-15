@@ -148,7 +148,7 @@ Time = vertcat(Time{:});
 % StDev = vertcat(stdval{:});
 % Min = vertcat(minval{:});
 
-Fid = ba_makeFid;
+Fid = ba_makeID;
 [~,host] = system('hostname');
 
 
