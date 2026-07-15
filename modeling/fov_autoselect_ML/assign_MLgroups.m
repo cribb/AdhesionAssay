@@ -1,4 +1,4 @@
-function TableOut = prep_for_ML(PlateTable)
+function TableOut = assign_MLgroups(PlateTable)
 % Prep-work for ML classification
     
     % The partitionRatio defines the "breakpoint" between datasets used for
